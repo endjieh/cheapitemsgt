@@ -133,7 +133,7 @@
   },
   {
     "name": "Gold Aura",
-    "aliases": ["gold aura", "gaura"],
+    "aliases": ["gold aura", "golden aura", "gaura"],
     "maxBgl": 0,
     "maxDl": 3,
     "maxWl": 50
