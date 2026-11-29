@@ -63,13 +63,6 @@
     "maxWl": 0
   },
   {
-    "name": "Teeny Devil Wing",
-    "aliases": ["teeny devil wing", "teeny devil wings", "teeny devil"],
-    "maxBgl": 0,
-    "maxDl": 0,
-    "maxWl": 80
-  },
-  {
     "name": "Anime Spikey Hair",
     "aliases": ["anime spikey hair", "spikey anime hair"],
     "maxBgl": 0,
@@ -86,7 +79,7 @@
       "tg rod"
     ],
     "maxBgl": 0,
-    "maxDl": 15,
+    "maxDl": 12,
     "maxWl": 0
   },
   {
@@ -137,6 +130,27 @@
     "maxBgl": 0,
     "maxDl": 1,
     "maxWl": 0
+  },
+  {
+    "name": "Gold Aura",
+    "aliases": ["gold aura", "gaura"],
+    "maxBgl": 0,
+    "maxDl": 3,
+    "maxWl": 50
+  },
+  {
+    "name": "Pink Aura",
+    "aliases": ["pink aura"],
+    "maxBgl": 0,
+    "maxDl": 3,
+    "maxWl": 50
+  },
+  {
+    "name": "Blue Aura",
+    "aliases": ["blue aura"],
+    "maxBgl": 0,
+    "maxDl": 3,
+    "maxWl": 50
   }
 ]
 
