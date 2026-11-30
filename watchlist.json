@@ -151,6 +151,13 @@
     "maxBgl": 0,
     "maxDl": 3,
     "maxWl": 50
+  },
+  {
+    "name": "Unstable Tesseract",
+    "aliases": ["unstable tesseract", "ut"],
+    "maxBgl": 0,
+    "maxDl": 4,
+    "maxWl": 50
   }
 ]
 
