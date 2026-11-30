@@ -100,28 +100,28 @@
     "name": "Ancestral Lens of Riches",
     "aliases": ["ancestral lens of riches", "ancestral lens", "ances merah", "ances red", "red ances"],
     "maxBgl": 0,
-    "maxDl": 8,
+    "maxDl": 7,
     "maxWl": 0
   },
   {
     "name": "Ancestral Seed of Life",
     "aliases": ["ancestral seed of life", "ancestral seed", "ances hijau", "ances green", "green ances"],
     "maxBgl": 0,
-    "maxDl": 9,
+    "maxDl": 7,
     "maxWl": 0
   },
   {
     "name": "Ancestral Totem of Wisdom",
     "aliases": ["ancestral totem of wisdom", "ancestral totem", "ances kuning", "ances yellow", "yellow ances"],
     "maxBgl": 0,
-    "maxDl": 9,
+    "maxDl": 7,
     "maxWl": 0
   },
   {
     "name": "Ancestral Orb of Time",
     "aliases": ["ancestral orb of time", "ancestral orb", "ances ungu", "ances purple", "purple ances"],
     "maxBgl": 0,
-    "maxDl": 8,
+    "maxDl": 7,
     "maxWl": 0
   },
   {
