@@ -79,21 +79,21 @@
       "tg rod"
     ],
     "maxBgl": 0,
-    "maxDl": 12,
+    "maxDl": 9,
     "maxWl": 0
   },
   {
     "name": "Licorice Rod",
     "aliases": ["licorice rod", "lico rod"],
     "maxBgl": 0,
-    "maxDl": 5,
+    "maxDl": 3,
     "maxWl": 0
   },
   {
     "name": "Winter Radiance Aura",
     "aliases": ["winter radiance aura", "radiance winter aura", "winter aura radiance", "winter radiance", "radiance aura winter"],
     "maxBgl": 0,
-    "maxDl": 14,
+    "maxDl": 9,
     "maxWl": 0
   },
   {
