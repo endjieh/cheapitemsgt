@@ -79,14 +79,14 @@
       "tg rod"
     ],
     "maxBgl": 0,
-    "maxDl": 9,
+    "maxDl": 10,
     "maxWl": 0
   },
   {
     "name": "Licorice Rod",
     "aliases": ["licorice rod", "lico rod"],
     "maxBgl": 0,
-    "maxDl": 3,
+    "maxDl": 4,
     "maxWl": 0
   },
   {
