@@ -10,6 +10,14 @@ function priceToWls(bgl = 0, dl = 0, wl = 0) {
   return (bgl * WL_PER_BGL) + (dl * WL_PER_DL) + wl;
 }
 
+function parseNum(str) {
+  // Format ribuan (misal 4,500 atau 1.500) -> hapus pemisah, selain itu anggap desimal
+  if (/^\d{1,3}(?:[.,]\d{3})+$/.test(str)) {
+    return parseFloat(str.replace(/[.,]/g, ''));
+  }
+  return parseFloat(str.replace(',', '.'));
+}
+
 /**
  * Bersihkan format Discord (Custom Emojis & Markdown)
  */
@@ -102,31 +110,31 @@ function extractItemSpecificPrice(text, matchedKeyword) {
   let hasPrice = false;
   let formatted = [];
 
-  // Kombinasi DL dan WL misal: 4dl 50wl
-  const comboDlWl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)?)\s*(?:dl|diamonds?|dls)\s*(\d+(?:[.,]\d+)?)\s*(?:wl|world\s*locks?|wls)\b/i);
+  // Kombinasi DL dan WL misal: 4dl 50wl, 4dl + 50wl, 4dl and 50wl
+  const comboDlWl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)*)\s*(?:dl|diamonds?|dls)\s*(?:\+|&|and|dan)?\s*(\d+(?:[.,]\d+)*)\s*(?:wl|world\s*locks?|wls)\b/i);
 
-  const afterBgl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)?)\s*(?:bgl|blue\s*gems?)\b/i);
-  const afterDl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)?)\s*(?:dl|diamonds?|dls)\b/i);
-  const afterWl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)?)\s*(?:wl|world\s*locks?|wls)\b/i);
+  const afterBgl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)*)\s*(?:bgl|blue\s*gems?)\b/i);
+  const afterDl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)*)\s*(?:dl|diamonds?|dls)\b/i);
+  const afterWl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)*)\s*(?:wl|world\s*locks?|wls)\b/i);
 
   if (comboDlWl) {
-    const dlVal = parseFloat(comboDlWl[1].replace(',', '.'));
-    const wlVal = parseFloat(comboDlWl[2].replace(',', '.'));
+    const dlVal = parseNum(comboDlWl[1]);
+    const wlVal = parseNum(comboDlWl[2]);
     totalWls = (dlVal * WL_PER_DL) + wlVal;
     formatted.push(`${dlVal} DL ${wlVal} WL`);
     hasPrice = true;
   } else if (afterBgl) {
-    const val = parseFloat(afterBgl[1].replace(',', '.'));
+    const val = parseNum(afterBgl[1]);
     totalWls = val * WL_PER_BGL;
     formatted.push(`${val} BGL`);
     hasPrice = true;
   } else if (afterDl) {
-    const val = parseFloat(afterDl[1].replace(',', '.'));
+    const val = parseNum(afterDl[1]);
     totalWls = val * WL_PER_DL;
     formatted.push(`${val} DL`);
     hasPrice = true;
   } else if (afterWl) {
-    const val = parseFloat(afterWl[1].replace(',', '.'));
+    const val = parseNum(afterWl[1]);
     totalWls = val;
     formatted.push(`${val} WL`);
     hasPrice = true;
@@ -134,22 +142,29 @@ function extractItemSpecificPrice(text, matchedKeyword) {
 
   // Jika tidak ditemukan di afterText, periksa beforeText
   if (!hasPrice) {
-    const beforeBgl = beforeText.match(/\b(\d+(?:[.,]\d+)?)\s*(?:bgl|blue\s*gems?)\s*[^a-zA-Z0-9]*$/i);
-    const beforeDl = beforeText.match(/\b(\d+(?:[.,]\d+)?)\s*(?:dl|diamonds?|dls)\s*[^a-zA-Z0-9]*$/i);
-    const beforeWl = beforeText.match(/\b(\d+(?:[.,]\d+)?)\s*(?:wl|world\s*locks?|wls)\s*[^a-zA-Z0-9]*$/i);
+    const beforeComboDlWl = beforeText.match(/\b(\d+(?:[.,]\d+)*)\s*(?:dl|diamonds?|dls)\s*(?:\+|&|and|dan)?\s*(\d+(?:[.,]\d+)*)\s*(?:wl|world\s*locks?|wls)\s*[^a-zA-Z0-9]*$/i);
+    const beforeBgl = beforeText.match(/\b(\d+(?:[.,]\d+)*)\s*(?:bgl|blue\s*gems?)\s*[^a-zA-Z0-9]*$/i);
+    const beforeDl = beforeText.match(/\b(\d+(?:[.,]\d+)*)\s*(?:dl|diamonds?|dls)\s*[^a-zA-Z0-9]*$/i);
+    const beforeWl = beforeText.match(/\b(\d+(?:[.,]\d+)*)\s*(?:wl|world\s*locks?|wls)\s*[^a-zA-Z0-9]*$/i);
 
-    if (beforeBgl) {
-      const val = parseFloat(beforeBgl[1].replace(',', '.'));
+    if (beforeComboDlWl) {
+      const dlVal = parseNum(beforeComboDlWl[1]);
+      const wlVal = parseNum(beforeComboDlWl[2]);
+      totalWls = (dlVal * WL_PER_DL) + wlVal;
+      formatted.push(`${dlVal} DL ${wlVal} WL`);
+      hasPrice = true;
+    } else if (beforeBgl) {
+      const val = parseNum(beforeBgl[1]);
       totalWls = val * WL_PER_BGL;
       formatted.push(`${val} BGL`);
       hasPrice = true;
     } else if (beforeDl) {
-      const val = parseFloat(beforeDl[1].replace(',', '.'));
+      const val = parseNum(beforeDl[1]);
       totalWls = val * WL_PER_DL;
       formatted.push(`${val} DL`);
       hasPrice = true;
     } else if (beforeWl) {
-      const val = parseFloat(beforeWl[1].replace(',', '.'));
+      const val = parseNum(beforeWl[1]);
       totalWls = val;
       formatted.push(`${val} WL`);
       hasPrice = true;
