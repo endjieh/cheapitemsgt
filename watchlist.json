@@ -158,6 +158,34 @@
     "maxBgl": 0,
     "maxDl": 4,
     "maxWl": 50
+  },
+  {
+    "name": "Astral Aura - Lion",
+    "aliases": ["astral aura - lion", "astral aura lion", "astral lion"],
+    "maxBgl": 0,
+    "maxDl": 45,
+    "maxWl": 0
+  },
+  {
+    "name": "Astral Aura - Rabbit",
+    "aliases": ["astral aura - rabbit", "astral aura rabbit", "astral rabbit"],
+    "maxBgl": 0,
+    "maxDl": 40,
+    "maxWl": 0
+  },
+  {
+    "name": "Astral Aura - Dragon",
+    "aliases": ["astral aura - dragon", "astral aura dragon", "astral dragon"],
+    "maxBgl": 0,
+    "maxDl": 50,
+    "maxWl": 0
+  },
+  {
+    "name": "Astral Aura - Black Cat",
+    "aliases": ["astral aura - black cat", "astral aura black cat", "astral black cat", "astral aura cat", "astral cat"],
+    "maxBgl": 0,
+    "maxDl": 40,
+    "maxWl": 0
   }
 ]
 

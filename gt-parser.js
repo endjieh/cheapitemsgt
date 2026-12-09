@@ -36,12 +36,13 @@ function cleanDiscordMessage(raw) {
 
 function isBuyLine(line) {
   return (
-    /(?:\bb[>:\/]\s*|\b(?:buy|buying|wtb|beli|lf|looking\s*for)\b)/i.test(line) ||
-    /\b(?:sell\s+(?:to\s+)?me|who\s+sell|anyone\s+sell(?:ing)?)\b/i.test(line)
+    /(?:^\s*b\s+|\bb[>:\/]\s*|\b(?:buy|buying|buys|wtb|want\s*(?:to\s*)?buy|beli|lf|looking\s*for|cari)\b)/i.test(line) ||
+    /\b(?:sell\s+(?:to\s+)?me|who\s+sell(?:s|ing)?|anyone\s+sell(?:ing)?|any\s+sell(?:er|ing)?|if\s+(?:u|you)\s+sell(?:ing)?|dm\s+(?:if|to)\s+sell)\b/i.test(line)
   );
 }
 
 function isSellLine(line) {
+  if (isBuyLine(line)) return false;
   return /(?:\bs[>:\/]\s*|\b(?:sell|selling|wts|jual|for\s*sale)\b)/i.test(line);
 }
 
@@ -173,59 +174,76 @@ function extractItemSpecificPrice(text, matchedKeyword) {
  */
 function evaluateTradeMessage(rawMessage, watchlist) {
   const cleaned = cleanDiscordMessage(rawMessage);
-  
-  // Pecah teks berdasarkan baris DAN pembatas daftar barang (/, |, •, ;)
-  const segments = cleaned.split(/[\n/|•;]+/);
-  const hasAnySell = segments.some(s => isSellLine(s)) || isSellLine(cleaned);
+  const lines = cleaned.split(/\n+/);
+  const hasAnyBuy = lines.some(l => isBuyLine(l));
+  const hasCleanSell = lines.some(l => isSellLine(l));
 
   const matchedDeals = [];
   const seenItems = new Set();
+  let currentMode = null; // 'sell' | 'buy' | null
 
-  for (const seg of segments) {
-    const trimmed = seg.trim();
-    if (!trimmed) continue;
+  for (const line of lines) {
+    const lineTrimmed = line.trim();
+    if (!lineTrimmed) continue;
 
-    // Tolak jika segmen ini bertuliskan BUY / B>
-    if (isBuyLine(trimmed)) continue;
+    if (isBuyLine(lineTrimmed)) {
+      currentMode = 'buy';
+    } else if (isSellLine(lineTrimmed)) {
+      currentMode = 'sell';
+    }
 
-    for (const target of watchlist) {
-      // Jika item ini sudah pernah tertangkap di segmen sebelumnya, lewati agar tidak dobel
-      if (seenItems.has(target.name)) continue;
+    const segments = lineTrimmed.split(/[/|•;]+/);
+    let segMode = currentMode;
 
-      const itemName = target.name.toLowerCase();
-      const aliases = (target.aliases || []).map(a => a.toLowerCase());
-      const allKeywords = [itemName, ...aliases];
+    for (const seg of segments) {
+      const trimmed = seg.trim();
+      if (!trimmed) continue;
 
-      const matchedKw = allKeywords.find(k => {
-        const regex = new RegExp(`(?:^|[^a-zA-Z0-9])${escapeRegex(k)}(?:$|[^a-zA-Z0-9])`, 'i');
-        return regex.test(trimmed);
-      });
+      if (isBuyLine(trimmed)) {
+        segMode = 'buy';
+        continue;
+      }
+      if (isSellLine(trimmed)) {
+        segMode = 'sell';
+      }
 
-      if (matchedKw) {
-        // Cek indikasi jual
-        if (!isSellLine(trimmed) && !hasAnySell) {
-          continue;
-        }
+      const effectiveSell = segMode === 'sell' || (segMode === null && hasCleanSell && !hasAnyBuy);
+      if (!effectiveSell) continue;
 
-        // Ekstrak harga KHUSUS untuk item ini di dalam segmennya!
-        const price = extractItemSpecificPrice(trimmed, matchedKw);
+      for (const target of watchlist) {
+        // Jika item ini sudah pernah tertangkap di segmen sebelumnya, lewati agar tidak dobel
+        if (seenItems.has(target.name)) continue;
 
-        if (!price.hasPrice) {
-          // Tidak ada harga spesifik untuk item ini -> TOLAK!
-          continue;
-        }
+        const itemName = target.name.toLowerCase();
+        const aliases = (target.aliases || []).map(a => a.toLowerCase());
+        const allKeywords = [itemName, ...aliases];
 
-        const maxWlsAllowed = priceToWls(target.maxBgl || 0, target.maxDl || 0, target.maxWl || 0);
+        const matchedKw = allKeywords.find(k => {
+          const regex = new RegExp(`(?:^|[^a-zA-Z0-9])${escapeRegex(k)}(?:$|[^a-zA-Z0-9])`, 'i');
+          return regex.test(trimmed);
+        });
 
-        if (price.totalWls <= maxWlsAllowed) {
-          seenItems.add(target.name);
-          matchedDeals.push({
-            targetItem: target.name,
-            detectedPrice: price.formatted,
-            maxAllowed: `${target.maxBgl || 0} BGL ${target.maxDl || 0} DL ${target.maxWl || 0} WL`.replace(/^0 BGL | 0 WL$/g, '').trim(),
-            dealReason: `🔥 HARGA MASUK TARGET! (${price.formatted} <= Target)`,
-            matchedSegment: trimmed
-          });
+        if (matchedKw) {
+          // Ekstrak harga KHUSUS untuk item ini di dalam segmennya!
+          const price = extractItemSpecificPrice(trimmed, matchedKw);
+
+          if (!price.hasPrice) {
+            // Tidak ada harga spesifik untuk item ini -> TOLAK!
+            continue;
+          }
+
+          const maxWlsAllowed = priceToWls(target.maxBgl || 0, target.maxDl || 0, target.maxWl || 0);
+
+          if (price.totalWls <= maxWlsAllowed) {
+            seenItems.add(target.name);
+            matchedDeals.push({
+              targetItem: target.name,
+              detectedPrice: price.formatted,
+              maxAllowed: `${target.maxBgl || 0} BGL ${target.maxDl || 0} DL ${target.maxWl || 0} WL`.replace(/^0 BGL | 0 WL$/g, '').trim(),
+              dealReason: `🔥 HARGA MASUK TARGET! (${price.formatted} <= Target)`,
+              matchedSegment: trimmed
+            });
+          }
         }
       }
     }
