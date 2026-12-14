@@ -1,14 +1,14 @@
 [
   {
     "name": "Apocalypse Steed",
-    "aliases": ["apocalypse steed", "apoc steed", "apocsteed"],
+    "aliases": ["apocalypse steed", "apocalypse steeds", "apoc steed", "apoc steeds", "apocsteed"],
     "maxBgl": 0,
     "maxDl": 0,
     "maxWl": 15
   },
   {
     "name": "Demon Megalodon",
-    "aliases": ["demon megalodon", "demon mega", "dmega"],
+    "aliases": ["demon megalodon", "demon megalodons", "demon mega", "dmega", "d mega"],
     "maxBgl": 0,
     "maxDl": 0,
     "maxWl": 15
@@ -185,6 +185,20 @@
     "aliases": ["astral aura - black cat", "astral aura black cat", "astral black cat", "astral aura cat", "astral cat"],
     "maxBgl": 0,
     "maxDl": 40,
+    "maxWl": 0
+  },
+  {
+    "name": "Winterfest Calendar",
+    "aliases": ["winterfest calendar", "winter calendar", "wf calendar", "wfest calendar"],
+    "maxBgl": 0,
+    "maxDl": 4,
+    "maxWl": 0
+  },
+  {
+    "name": "Golden Rod",
+    "aliases": ["golden rod", "gold rod", "grod"],
+    "maxBgl": 0,
+    "maxDl": 10,
     "maxWl": 0
   }
 ]

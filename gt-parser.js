@@ -110,12 +110,13 @@ function extractItemSpecificPrice(text, matchedKeyword) {
   let hasPrice = false;
   let formatted = [];
 
-  // Kombinasi DL dan WL misal: 4dl 50wl, 4dl + 50wl, 4dl and 50wl
-  const comboDlWl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)*)\s*(?:dl|diamonds?|dls)\s*(?:\+|&|and|dan)?\s*(\d+(?:[.,]\d+)*)\s*(?:wl|world\s*locks?|wls)\b/i);
+  // Kombinasi DL dan WL misal: 4dl 50wl, 4dl + 50wl, 4dl and 50wl (boleh diawali for/each/ea/only/is)
+  const lead = '^[^a-zA-Z0-9]*(?:(?:for|each|ea|only|is)\\b[^a-zA-Z0-9]*)?';
+  const comboDlWl = afterText.match(new RegExp(`${lead}\\b(\\d+(?:[.,]\\d+)*)\\s*(?:dl|diamonds?|dls)\\s*(?:\\+|&|and|dan)?\\s*(\\d+(?:[.,]\\d+)*)\\s*(?:wl|world\\s*locks?|wls)\\b`, 'i'));
 
-  const afterBgl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)*)\s*(?:bgl|blue\s*gems?)\b/i);
-  const afterDl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)*)\s*(?:dl|diamonds?|dls)\b/i);
-  const afterWl = afterText.match(/^[^a-zA-Z0-9]*\b(\d+(?:[.,]\d+)*)\s*(?:wl|world\s*locks?|wls)\b/i);
+  const afterBgl = afterText.match(new RegExp(`${lead}\\b(\\d+(?:[.,]\\d+)*)\\s*(?:bgl|blue\\s*gems?)\\b`, 'i'));
+  const afterDl = afterText.match(new RegExp(`${lead}\\b(\\d+(?:[.,]\\d+)*)\\s*(?:dl|diamonds?|dls)\\b`, 'i'));
+  const afterWl = afterText.match(new RegExp(`${lead}\\b(\\d+(?:[.,]\\d+)*)\\s*(?:wl|world\\s*locks?|wls)\\b`, 'i'));
 
   if (comboDlWl) {
     const dlVal = parseNum(comboDlWl[1]);
