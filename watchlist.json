@@ -200,6 +200,13 @@
     "maxBgl": 0,
     "maxDl": 10,
     "maxWl": 0
+  },
+  {
+    "name": "Kuwii's Tutelar",
+    "aliases": ["kuwii's tutelar", "kuwiis tutelar", "kuwii tutelar", "kuwii"],
+    "maxBgl": 0,
+    "maxDl": 2,
+    "maxWl": 0
   }
 ]
 
