@@ -190,7 +190,7 @@ client.on('messageCreate', async (message) => {
     if (process.platform === 'win32') {
       const esc = (s) => String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
       const toastTitle = deals.map(d => `${d.targetItem} ${d.detectedPrice}`).join(' | ');
-      const toastBody = `World: ${worldName} | ${authorName}`;
+      const toastBody = `World: ${worldName}`;
       const ps = [
         '[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null',
         '[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null',
