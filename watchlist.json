@@ -214,6 +214,13 @@
     "maxBgl": 0,
     "maxDl": 1,
     "maxWl": 0
+  },
+  {
+    "name": "Crystal Aura",
+    "aliases": ["crystal aura"],
+    "maxBgl": 0,
+    "maxDl": 1,
+    "maxWl": 0
   }
 ]
 
