@@ -80,6 +80,113 @@ if (!config.discord.userToken || config.discord.userToken.includes('ISI_TOKEN'))
 const client = new Client({ checkUpdate: false });
 const recentAlerts = new Map();
 
+function getMessageText(message) {
+  let fullText = message.content || '';
+  if (message.embeds && message.embeds.length > 0) {
+    for (const embed of message.embeds) {
+      if (embed.title) fullText += ` ${embed.title}`;
+      if (embed.description) fullText += ` ${embed.description}`;
+    }
+  }
+  return fullText;
+}
+
+function snowflakeToMs(id) {
+  try {
+    return id ? Number((BigInt(id) >> 22n) + 1420070400000n) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+async function printStartupRecap(monitoredGuilds, hours = 3) {
+  const cutoff = Date.now() - hours * 3600 * 1000;
+  const tradeChannels = [];
+
+  monitoredGuilds.forEach(g => {
+    g.channels.cache.forEach(c => {
+      if (
+        c.type === 'GUILD_TEXT' &&
+        c.viewable !== false &&
+        /buy|sell|trade|wts|wtb|market|shop/i.test(c.name) &&
+        snowflakeToMs(c.lastMessageId) >= cutoff
+      ) {
+        tradeChannels.push(c);
+      }
+    });
+  });
+
+  console.log(`\x1b[36m🔍 Memeriksa recap ${hours} jam terakhir di ${tradeChannels.length} channel trade aktif...\x1b[0m`);
+
+  const { evaluateTradeMessage, extractWorld } = require('./gt-parser');
+  const foundMap = new Map(); // dedup: author + item + price -> entry terbaru
+
+  for (const ch of tradeChannels) {
+    let beforeId = undefined;
+    for (let page = 0; page < 3; page++) {
+      let messages;
+      try {
+        messages = await ch.messages.fetch({ limit: 100, ...(beforeId ? { before: beforeId } : {}) });
+      } catch {
+        break;
+      }
+      if (!messages || messages.size === 0) break;
+
+      let reachedCutoff = false;
+      for (const msg of messages.values()) {
+        if (msg.createdTimestamp < cutoff) {
+          reachedCutoff = true;
+          continue;
+        }
+        if (msg.author?.id === client.user.id) continue;
+
+        const fullText = getMessageText(msg);
+        if (!fullText.trim()) continue;
+
+        const match = evaluateTradeMessage(fullText, config.growtopia.watchlist);
+        if (match) {
+          const deals = Array.isArray(match) ? match : [match];
+          const worldName = extractWorld(fullText);
+          const authorName = msg.author?.tag || msg.author?.username || 'Unknown';
+          for (const d of deals) {
+            const key = `${authorName}|${d.targetItem}|${d.detectedPrice}`;
+            const existing = foundMap.get(key);
+            if (!existing || msg.createdTimestamp > existing.timeMs) {
+              foundMap.set(key, {
+                timeMs: msg.createdTimestamp,
+                item: d.targetItem,
+                price: d.detectedPrice,
+                world: worldName,
+                author: authorName,
+                channel: ch.name
+              });
+            }
+          }
+        }
+      }
+
+      if (reachedCutoff || messages.size < 100) break;
+      beforeId = messages.last()?.id;
+      if (!beforeId) break;
+      await new Promise(r => setTimeout(r, 200));
+    }
+    await new Promise(r => setTimeout(r, 200));
+  }
+
+  const entries = Array.from(foundMap.values()).sort((a, b) => a.timeMs - b.timeMs);
+  console.log(`\x1b[36m====================================================\x1b[0m`);
+  if (entries.length === 0) {
+    console.log(`📭 Tidak ada deal yang masuk harga target dalam ${hours} jam terakhir.`);
+  } else {
+    console.log(`📜 \x1b[1mRECAP ${hours} JAM TERAKHIR (${entries.length} deal masuk target):\x1b[0m`);
+    for (const e of entries) {
+      const t = new Date(e.timeMs).toLocaleTimeString('id-ID', { hour12: false });
+      console.log(`   \x1b[90m[${t} | #${e.channel}]\x1b[0m \x1b[33m${e.item} ${e.price}\x1b[0m | world: \x1b[36m${e.world}\x1b[0m | ${e.author}`);
+    }
+  }
+  console.log(`\x1b[36m====================================================\x1b[0m\n`);
+}
+
 client.on('ready', () => {
   console.log('\n\x1b[32m====================================================\x1b[0m');
   console.log('🎮 \x1b[1mGROWTOPIA TRADE SNIPER BOT AKTIF!\x1b[0m');
@@ -109,6 +216,10 @@ client.on('ready', () => {
   console.log(`📲 Realtime Alert: \x1b[32mTELEGRAM AKTIF\x1b[0m (Chat ID: ${config.telegram.chatId})`);
   console.log('\x1b[32m====================================================\x1b[0m');
   console.log('Sedang mendengarkan ribuan chat jual-beli di Discord...\n');
+
+  printStartupRecap(monitoredGuilds, 3).catch(err => {
+    console.error('\x1b[31m[RECAP ERROR]\x1b[0m', err.message);
+  });
 });
 
 client.on('messageCreate', async (message) => {
@@ -135,18 +246,12 @@ client.on('messageCreate', async (message) => {
   }
 
   // Gabungkan pesan chat + embed
-  let fullText = message.content || '';
-  if (message.embeds && message.embeds.length > 0) {
-    for (const embed of message.embeds) {
-      if (embed.title) fullText += ` ${embed.title}`;
-      if (embed.description) fullText += ` ${embed.description}`;
-    }
-  }
+  const fullText = getMessageText(message);
 
   if (!fullText.trim()) return;
 
   // Evaluasi apakah pesan ini menjual item yang ada di watchlist kita dengan harga masuk akal
-  const { evaluateTradeMessage } = require('./gt-parser');
+  const { evaluateTradeMessage, extractWorld } = require('./gt-parser');
   const match = evaluateTradeMessage(fullText, config.growtopia.watchlist);
 
   if (match) {
@@ -170,7 +275,6 @@ client.on('messageCreate', async (message) => {
       ? `https://discord.com/channels/${message.guild.id}/${message.channel.id}/${message.id}`
       : `https://discord.com/channels/@me/${message.channel.id}/${message.id}`;
 
-    const { extractWorld } = require('./gt-parser');
     const worldName = extractWorld(fullText);
 
     // Format notifikasi ringkas khusus CMD sesuai permintaan:
