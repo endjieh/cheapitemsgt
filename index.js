@@ -108,7 +108,7 @@ async function printStartupRecap(monitoredGuilds, hours = 3) {
       if (
         c.type === 'GUILD_TEXT' &&
         c.viewable !== false &&
-        /buy|sell|trade|wts|wtb|market|shop/i.test(c.name) &&
+        /sell|trade|wts|market|shop/i.test(c.name) &&
         snowflakeToMs(c.lastMessageId) >= cutoff
       ) {
         tradeChannels.push(c);
