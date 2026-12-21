@@ -207,6 +207,13 @@
     "maxBgl": 0,
     "maxDl": 2,
     "maxWl": 0
+  },
+  {
+    "name": "Northern Lights Aura",
+    "aliases": ["northern lights aura", "northern light aura", "northern lights", "nl aura"],
+    "maxBgl": 0,
+    "maxDl": 1,
+    "maxWl": 0
   }
 ]
 
