@@ -66,8 +66,7 @@ function extractWorld(text) {
   const cleaned = cleanDiscordMessage(text).replace(/["”„“]/g, ' ');
 
   const patterns = [
-    /\b(?:at|go|goto|world|drop\s*world|drop|remember|lokasi)\s*[:=]?\s*([a-zA-Z0-9]{2,20})\b/i,
-    /\b(?:world)\s*[:=]?\s*([a-zA-Z0-9]{2,20})\b/i
+    /\b(?:at|go|goto|world|drop\s*world|drop|remember|lokasi)(?:\s+[:=]?\s*|\s*[:=]\s*)([a-zA-Z0-9]{2,20})\b/i
   ];
 
   const ignoreWords = new Set([
