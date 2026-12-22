@@ -87,7 +87,7 @@
     "aliases": ["licorice rod", "lico rod"],
     "maxBgl": 0,
     "maxDl": 4,
-    "maxWl": 0
+    "maxWl": 50
   },
   {
     "name": "Winter Radiance Aura",
