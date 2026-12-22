@@ -143,7 +143,9 @@ async function printStartupRecap(monitoredGuilds, hours = 3) {
         const fullText = getMessageText(msg);
         if (!fullText.trim()) continue;
 
-        const match = evaluateTradeMessage(fullText, config.growtopia.watchlist);
+        const match = evaluateTradeMessage(fullText, config.growtopia.watchlist, {
+          allowNoUnitPrice: config.growtopia.allowNoUnitPrice !== false
+        });
         if (match) {
           const deals = Array.isArray(match) ? match : [match];
           const worldName = extractWorld(fullText);
@@ -252,7 +254,9 @@ client.on('messageCreate', async (message) => {
 
   // Evaluasi apakah pesan ini menjual item yang ada di watchlist kita dengan harga masuk akal
   const { evaluateTradeMessage, extractWorld } = require('./gt-parser');
-  const match = evaluateTradeMessage(fullText, config.growtopia.watchlist);
+  const match = evaluateTradeMessage(fullText, config.growtopia.watchlist, {
+    allowNoUnitPrice: config.growtopia.allowNoUnitPrice !== false
+  });
 
   if (match) {
     const deals = Array.isArray(match) ? match : [match];

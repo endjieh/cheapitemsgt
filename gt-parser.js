@@ -93,7 +93,7 @@ function extractWorld(text) {
 /**
  * Ekstrak harga yang berada TEPAT DI SEKITAR nama item (bukan harga item lain)
  */
-function extractItemSpecificPrice(text, matchedKeyword) {
+function extractItemSpecificPrice(text, matchedKeyword, options = {}) {
   const lower = text.toLowerCase();
   const kw = matchedKeyword.toLowerCase();
   const kwIndex = lower.indexOf(kw);
@@ -172,6 +172,18 @@ function extractItemSpecificPrice(text, matchedKeyword) {
     }
   }
 
+  // Opsi angka polos tanpa satuan wl/dl (misal: 'sell tgrod 10 at femw')
+  if (!hasPrice && options.allowNoUnitPrice) {
+    const afterBare = afterText.match(new RegExp(`${lead}\\b(\\d+(?:[.,]\\d+)*)\\b(?!\\s*(?:stock|pcs|x|seed|seeds|block|blocks|lvl|level)\\b)`, 'i'));
+    if (afterBare) {
+      const val = parseNum(afterBare[1]);
+      const useDl = (options.maxWlsAllowed || 0) >= WL_PER_DL && val < WL_PER_DL;
+      totalWls = useDl ? val * WL_PER_DL : val;
+      formatted.push(useDl ? `${val} DL` : `${val} WL`);
+      hasPrice = true;
+    }
+  }
+
   return {
     hasPrice,
     totalWls: Math.round(totalWls),
@@ -188,7 +200,7 @@ function extractItemSpecificPrice(text, matchedKeyword) {
  * 4. MENDUKUNG DAFTAR BARANG YANG DIPISAH SLASH '/', '|', '•', ';', ATAU BARIS BARU!
  * 5. MENAMPILKAN SEMUA ITEM YANG COCOK DALAM SATU PESAN (BUKAN HANYA 1)!
  */
-function evaluateTradeMessage(rawMessage, watchlist) {
+function evaluateTradeMessage(rawMessage, watchlist, options = {}) {
   const cleaned = cleanDiscordMessage(rawMessage);
   const lines = cleaned.split(/\n+/);
   const hasAnyBuy = lines.some(l => isBuyLine(l));
@@ -240,15 +252,18 @@ function evaluateTradeMessage(rawMessage, watchlist) {
         });
 
         if (matchedKw) {
+          const maxWlsAllowed = priceToWls(target.maxBgl || 0, target.maxDl || 0, target.maxWl || 0);
+
           // Ekstrak harga KHUSUS untuk item ini di dalam segmennya!
-          const price = extractItemSpecificPrice(trimmed, matchedKw);
+          const price = extractItemSpecificPrice(trimmed, matchedKw, {
+            allowNoUnitPrice: options.allowNoUnitPrice !== false,
+            maxWlsAllowed
+          });
 
           if (!price.hasPrice) {
             // Tidak ada harga spesifik untuk item ini -> TOLAK!
             continue;
           }
-
-          const maxWlsAllowed = priceToWls(target.maxBgl || 0, target.maxDl || 0, target.maxWl || 0);
 
           if (price.totalWls <= maxWlsAllowed) {
             seenItems.add(target.name);
