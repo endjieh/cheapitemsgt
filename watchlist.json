@@ -221,6 +221,13 @@
     "maxBgl": 0,
     "maxDl": 1,
     "maxWl": 0
+  },
+  {
+    "name": "Mega Hooky Vest",
+    "aliases": ["mega hooky vest", "mega hockey vest", "megahooky vest", "megahockey vest", "mega hooky", "mega hockey"],
+    "maxBgl": 0,
+    "maxDl": 13,
+    "maxWl": 0
   }
 ]
 
