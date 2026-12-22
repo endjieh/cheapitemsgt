@@ -63,7 +63,7 @@ function escapeRegex(string) {
  */
 function extractWorld(text) {
   if (!text) return 'DM Penjual';
-  const cleaned = text.replace(/[*_~`"”„“]/g, ' ');
+  const cleaned = cleanDiscordMessage(text).replace(/["”„“]/g, ' ');
 
   const patterns = [
     /\b(?:at|go|goto|world|drop\s*world|drop|remember|lokasi)\s*[:=]?\s*([a-zA-Z0-9]{2,20})\b/i,
