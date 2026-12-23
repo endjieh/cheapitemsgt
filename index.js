@@ -99,7 +99,7 @@ function snowflakeToMs(id) {
   }
 }
 
-async function printStartupRecap(monitoredGuilds, hours = 3) {
+async function printStartupRecap(monitoredGuilds, hours = 12) {
   const cutoff = Date.now() - hours * 3600 * 1000;
   const tradeChannels = [];
 
@@ -123,7 +123,7 @@ async function printStartupRecap(monitoredGuilds, hours = 3) {
 
   for (const ch of tradeChannels) {
     let beforeId = undefined;
-    for (let page = 0; page < 3; page++) {
+    for (let page = 0; page < 10; page++) {
       let messages;
       try {
         messages = await ch.messages.fetch({ limit: 100, ...(beforeId ? { before: beforeId } : {}) });
@@ -219,7 +219,7 @@ client.on('ready', () => {
   console.log('\x1b[32m====================================================\x1b[0m');
   console.log('Sedang mendengarkan ribuan chat jual-beli di Discord...\n');
 
-  printStartupRecap(monitoredGuilds, 3).catch(err => {
+  printStartupRecap(monitoredGuilds, 12).catch(err => {
     console.error('\x1b[31m[RECAP ERROR]\x1b[0m', err.message);
   });
 });

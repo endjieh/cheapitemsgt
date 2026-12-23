@@ -63,24 +63,29 @@ function escapeRegex(string) {
  */
 function extractWorld(text) {
   if (!text) return 'DM Penjual';
-  const cleaned = cleanDiscordMessage(text).replace(/["”„“]/g, ' ');
-
-  const patterns = [
-    /\b(?:at|go|goto|world|drop\s*world|drop|remember|lokasi)(?:\s+[:=]?\s*|\s*[:=]\s*)([a-zA-Z0-9]{2,20})\b/i
-  ];
+  const cleaned = cleanDiscordMessage(text).replace(/["”„“'’\[\]()<>]/g, ' ');
 
   const ignoreWords = new Set([
-    'me', 'dm', 'fast', 'now', 'here', 'cheap', 'fixed', 'each', 'pcs',
-    'have', 'stock', 'and', 'the', 'you', 'your', 'wl', 'dl', 'bgl', 'wls',
-    'dls', 'bgls', 'sell', 'buy', 'trade', 'seed', 'item', 'items', 'nego',
-    'all', 'for', 'to', 'in', 'of', 'on', 'is', 'a', 'an', 'discord'
+    'me', 'dm', 'pm', 'fast', 'now', 'here', 'cheap', 'fixed', 'each', 'pcs',
+    'have', 'stock', 'stocks', 'and', 'the', 'you', 'your', 'my', 'our', 'this', 'that',
+    'wl', 'dl', 'bgl', 'wls', 'dls', 'bgls', 'sell', 'buy', 'trade', 'seed', 'seeds',
+    'item', 'items', 'nego', 'all', 'for', 'to', 'in', 'of', 'on', 'is', 'a', 'an',
+    'discord', 'game', 'vend', 'vends', 'vending', 'price', 'prices', 'best', 'good'
   ]);
 
+  const patterns = [
+    /\b(?:at|go(?:\s+to)?|goto|world|w(?=\s*[:=])|drop(?:\s*world)?|remember|lokasi|visit|vend(?:\s+(?:at|in))?|di|ke)(?:\s+[:=]*\s*|\s*[:=]\s*)([a-zA-Z0-9]{2,20})\b/gi,
+    /\bin(?:\s+[:=]*\s*|\s*[:=]\s*)([a-zA-Z0-9]{2,20})\b/gi
+  ];
+
   for (const pattern of patterns) {
-    const match = cleaned.match(pattern);
-    if (match && match[1]) {
-      const candidate = match[1].trim();
-      if (!ignoreWords.has(candidate.toLowerCase()) && !/^\d+$/.test(candidate)) {
+    for (const match of cleaned.matchAll(pattern)) {
+      const candidate = match[1] && match[1].trim();
+      if (
+        candidate &&
+        !ignoreWords.has(candidate.toLowerCase()) &&
+        !/^\d+(?:wl|dl|bgl)?s?$/i.test(candidate)
+      ) {
         return candidate.toUpperCase();
       }
     }
