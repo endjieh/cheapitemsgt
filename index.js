@@ -1,6 +1,6 @@
 require('dotenv').config();
 const { Client } = require('discord.js-selfbot-v13');
-const { execFile } = require('child_process');
+const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { evaluateTradeMessage } = require('./gt-parser');
@@ -79,6 +79,43 @@ if (!config.discord.userToken || config.discord.userToken.includes('ISI_TOKEN'))
 
 const client = new Client({ checkUpdate: false });
 const recentAlerts = new Map();
+
+let toastProc = null;
+function getToastWorker() {
+  if (process.platform !== 'win32') return null;
+  if (toastProc && !toastProc.killed && toastProc.exitCode === null) return toastProc;
+
+  toastProc = spawn('powershell', ['-NoProfile', '-NonInteractive', '-Command', '-'], {
+    windowsHide: true,
+    stdio: ['pipe', 'ignore', 'pipe']
+  });
+  toastProc.stderr.on('data', (d) => {
+    const msg = d.toString().trim();
+    if (msg) console.error('\x1b[31m[TOAST ERROR]\x1b[0m', msg);
+  });
+  toastProc.on('exit', () => { toastProc = null; });
+  toastProc.stdin.write([
+    '[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null',
+    '[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null',
+    "$notifier = [Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe')",
+    ''
+  ].join('\n'));
+  return toastProc;
+}
+
+function showLaptopToast(title, body) {
+  const worker = getToastWorker();
+  if (!worker) return;
+  const esc = (s) => String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
+  const xml = `<toast><visual><binding template="ToastText02"><text id="1">${esc(title)}</text><text id="2">${esc(body)}</text></binding></visual></toast>`;
+  const b64 = Buffer.from(xml, 'utf8').toString('base64');
+  worker.stdin.write(
+    `$x = [Windows.Data.Xml.Dom.XmlDocument]::new(); $x.LoadXml([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('${b64}'))); $notifier.Show([Windows.UI.Notifications.ToastNotification]::new($x))\n`
+  );
+}
+
+// Pre-warm PowerShell toast worker saat startup agar notif pertama langsung realtime
+if (process.platform === 'win32') getToastWorker();
 
 function getMessageText(message) {
   let fullText = message.content || '';
@@ -294,19 +331,11 @@ client.on('messageCreate', async (message) => {
     console.log(`\x1b[90m[${timeStr} | ${serverName} #${channelName}]\x1b[0m`);
     console.log(`\x1b[32m=================================================\x1b[0m\n`);
 
-    // Notifikasi Windows Toast ke laptop (non-blocking, tanpa dependency tambahan)
+    // Notifikasi Windows Toast ke laptop (persistent worker -> realtime <50ms)
     if (process.platform === 'win32') {
-      const esc = (s) => String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
       const toastTitle = deals.map(d => `${d.targetItem} ${d.detectedPrice}`).join(' | ');
       const toastBody = `World: ${worldName}`;
-      const ps = [
-        '[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null',
-        '[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null',
-        `$x = New-Object Windows.Data.Xml.Dom.XmlDocument`,
-        `$x.LoadXml('<toast><visual><binding template="ToastText02"><text id="1">${esc(toastTitle)}</text><text id="2">${esc(toastBody)}</text></binding></visual></toast>')`,
-        `[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('{1AC14E77-02E7-4E5D-B744-2EB1AE5198B7}\\WindowsPowerShell\\v1.0\\powershell.exe').Show([Windows.UI.Notifications.ToastNotification]::new($x))`
-      ].join('; ');
-      execFile('powershell', ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(ps, 'utf16le').toString('base64')], { windowsHide: true }, () => {});
+      showLaptopToast(toastTitle, toastBody);
     }
 
     // Kirim alert realtime ke Telegram
@@ -331,6 +360,9 @@ client.on('messageCreate', async (message) => {
   }
 });
 
+client.on('shardDisconnect', (event) => console.warn(`\x1b[33m[DISCORD DISCONNECT]\x1b[0m Code ${event.code}, mencoba reconnect...`));
+client.on('shardReconnecting', () => console.log('\x1b[33m[DISCORD RECONNECTING]\x1b[0m Menghubungkan ulang ke Discord...'));
+client.on('shardResume', () => console.log('\x1b[32m[DISCORD RESUMED]\x1b[0m Koneksi Discord pulih!'));
 client.on('error', (err) => console.error('\x1b[31m[CLIENT ERROR]\x1b[0m', err.message));
 process.on('unhandledRejection', (reason) => console.error('\x1b[31m[ERROR]\x1b[0m', reason));
 
